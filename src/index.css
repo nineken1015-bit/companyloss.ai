@@ -1,0 +1,38 @@
+@import "./fonts.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-mist font-sans text-navy antialiased; }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { @apply outline outline-2 outline-offset-2 outline-violet; }
+}
+
+@layer components {
+  .card { @apply rounded-2xl border border-line bg-white p-5 sm:p-6; }
+  .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-violet text-white hover:bg-violet-deep; }
+  .btn-secondary { @apply btn border border-line bg-white text-navy hover:border-violet hover:text-violet; }
+  .btn-danger { @apply btn border border-loss/30 bg-white text-loss hover:bg-loss-soft; }
+  .input { @apply min-h-[46px] w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base text-navy transition placeholder:text-muted/60 focus:border-violet; }
+  .input-error { @apply border-loss; }
+  .th { @apply px-3 py-2.5 text-left text-xs font-bold text-muted; }
+  .td { @apply px-3 py-3 text-sm; }
+}
+
+.num { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body { background: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .no-print { display: none !important; }
+  li, tr, dl { break-inside: avoid; }
+  h2, h3, thead { break-after: avoid; }
+}
