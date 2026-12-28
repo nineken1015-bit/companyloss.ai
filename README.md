@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # CompanyLoss AI
 
 Монголын бизнес эрхлэгчдэд санхүүгийн алдагдал, далд зардал, үр ашиггүй ажиллагааг илрүүлэх вэб MVP.
@@ -76,3 +77,19 @@ server/         Claude API прокси серверийн жишээ
 - Төлбөрийн систем (үнийн багц одоогоор зөвхөн харагдана).
 - Нууцлалын бодлогыг хуульчаар хянуулах.
 "# companyloss.ai" 
+=======
+# companyloss.ai
+AI-powered company risk and loss assessment platform.
+>>>>>>> 7f7a5d32cec4dbe2c87ac356ae27e493a42d83d9
+# CompanyLoss AI
+
+AI-powered company risk and loss assessment platform.
+
+## About
+CompanyLoss AI helps businesses identify risks, estimate potential losses, and make better decisions.
+
+## Technology
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
