@@ -2,6 +2,7 @@ import { Download, LoaderCircle, Printer, RotateCcw } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import { Badge, Logo, PageTitle, SourceBadge } from "../components/ui";
 import { CompanyPicker, NoAnalysis, useAnalysis } from "../components/useAnalysis";
+import { fieldName } from "../documents/fields";
 import { businessType } from "../data/businessTypes";
 import { categoryName } from "../data/categories";
 import { date, healthLabel, mnt, pct, riskLabel } from "../lib/format";
@@ -130,6 +131,23 @@ export function Report({ analysisId }: { analysisId: string | null }) {
           <Findings items={n.hiddenExpenses} empty="Далд зардлын тодорхой шинж илрээгүй." />
         </Block>
         <Block title="Санал болгох сайжруулалт" source={n.source}><Findings items={n.improvements} /></Block>
+        {!!analysis.evidence?.length && (
+          <Block title="Баримтаас баталгаажуулсан утга">
+            <ul className="divide-y divide-line text-sm">
+              {analysis.evidence.map((e) => (
+                <li key={e.field} className="py-2">
+                  <div className="flex flex-wrap justify-between gap-x-4">
+                    <b>{fieldName(e.field)}</b>
+                    <span className="num font-bold">{typeof e.value === "number" ? mnt(e.value) : e.value}</span>
+                  </div>
+                  <p className="break-words text-xs text-muted">
+                    {e.months > 1 && typeof e.documentValue === "number" && `${mnt(e.documentValue)} ÷ ${e.months} сар. `}{e.source}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </Block>
+        )}
         <p data-pdf-block className="px-1 pb-3 text-xs leading-relaxed text-muted">
           {n.source === "rules" ? "Энэ тайлангийн зөвлөмжийг урьдчилан бичсэн дүрмээр сонгосон. AI загвар ашиглаагүй." : "Зөвлөмжийг Claude AI үүсгэсэн тул алдаатай байж болно. Шалгаж хэрэглэнэ үү."} Мэргэжлийн аудит, санхүүгийн зөвлөгөөг орлохгүй.
         </p>

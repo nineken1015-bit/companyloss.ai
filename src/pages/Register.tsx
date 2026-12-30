@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from "react";
+import { DocumentImport } from "../components/documents/DocumentImport";
 import { PageTitle } from "../components/ui";
+import type { Evidence } from "../documents/types";
 import { BUSINESS_TYPES } from "../data/businessTypes";
 import { mnt } from "../lib/format";
 import { navigate } from "../lib/router";
@@ -39,12 +41,16 @@ export function Register() {
   const [values, setValues] = useState<FormValues>(initial ? toForm(initial) : EMPTY);
   const [errors, setErrors] = useState<FormErrors>({});
   const [busy, setBusy] = useState(false);
+  const [evidence, setEvidence] = useState<Evidence[]>();
+  const [importKey, setImportKey] = useState(0);
 
   const select = (id: string) => {
     setEditing(id);
     const company = own.find((c) => c.id === id);
     setValues(company ? toForm(company) : EMPTY);
     setErrors({});
+    setEvidence(undefined);
+    setImportKey((k) => k + 1);
   };
   const change = (key: keyof FormValues, value: string) => {
     setValues((v) => ({ ...v, [key]: value }));
@@ -63,7 +69,7 @@ export function Register() {
       document.getElementById(`field-${first}`)?.focus();
       return;
     }
-    const id = editing ? actions.updateCompany(editing, result.data) : actions.addCompany(result.data);
+    const id = editing ? actions.updateCompany(editing, result.data, evidence) : actions.addCompany(result.data, evidence);
     setBusy(true);
     navigate(`dashboard-${await actions.analyze(id)}`);
   };
@@ -85,7 +91,7 @@ export function Register() {
       <PageTitle title="Бизнесийн бүртгэл" sub="Сүүлийн сарын эсвэл дундаж нэг сарын тоогоо оруулна уу.">
         <button type="button" className="btn-secondary" onClick={() => { setEditing(""); setValues(SAMPLE); setErrors({}); }}>Жишээ өгөгдөл бөглөх</button>
       </PageTitle>
-      <form onSubmit={submit} noValidate className="max-w-4xl space-y-4">
+      <form onSubmit={submit} onKeyDown={(e) => { if (e.key === "Enter" && e.target instanceof HTMLInputElement && !e.target.id.startsWith("field-")) e.preventDefault(); }} noValidate className="max-w-4xl space-y-4">
         {own.length > 0 && (
           <div className="card">
             <label htmlFor="pick" className="mb-1.5 block text-sm font-bold">Бүртгэлтэй компани</label>
@@ -95,6 +101,11 @@ export function Register() {
             </select>
           </div>
         )}
+        <DocumentImport key={importKey} onApply={(r) => {
+          setValues((v) => ({ ...v, ...r.form }));
+          setEvidence(r.evidence);
+          setErrors({});
+        }} />
         <fieldset className="card grid gap-4 sm:grid-cols-2">
           <legend className="sr-only">Үндсэн мэдээлэл</legend>
           {field("name", "Компанийн нэр", undefined, false)}

@@ -1,5 +1,7 @@
 export type CategoryId = "rent" | "salaries" | "inventory" | "marketing" | "unclassified";
 
+import type { Evidence } from "./documents/types";
+
 export interface CompanyInput {
   name: string;
   businessType: string;
@@ -17,6 +19,8 @@ export interface Company extends CompanyInput {
   id: string;
   createdAt: string;
   demo?: boolean;
+  /** Баримтаас баталгаажуулсан утгын эх сурвалж */
+  evidence?: Evidence[];
 }
 
 export interface CategoryResult {
@@ -65,5 +69,6 @@ export interface Analysis {
   input: CompanyInput;
   metrics: Metrics;
   narrative: Narrative;
+  evidence?: Evidence[];
   demo?: boolean;
 }

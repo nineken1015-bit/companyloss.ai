@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from "react";
+import { stillValid } from "../documents/review";
+import type { Evidence } from "../documents/types";
 import { buildDemo } from "../data/demo";
 import { calculate } from "../engine/calculations";
 import { buildNarrative } from "../engine/rules";
@@ -22,8 +24,8 @@ function initialState(): State {
 function upgrade(a: Analysis): Analysis {
   if (a.metrics.categories.some((c) => c.id === "rent")) return a;
   const metrics = calculate(a.input);
-  const { id, companyId, createdAt, input, demo } = a;
-  return { id, companyId, createdAt, input, demo, metrics, narrative: buildNarrative(input, metrics) };
+  const { id, companyId, createdAt, input, demo, evidence } = a;
+  return { id, companyId, createdAt, input, demo, evidence, metrics, narrative: buildNarrative(input, metrics) };
 }
 
 function load(): State {
@@ -72,14 +74,14 @@ export const useStore = () => useSyncExternalStore(subscribe, () => state);
 export const useSaveFailed = () => useSyncExternalStore(subscribe, () => saveFailed);
 
 export const actions = {
-  addCompany(input: CompanyInput) {
-    const company: Company = { ...input, id: uid(), createdAt: new Date().toISOString() };
+  addCompany(input: CompanyInput, evidence: Evidence[] = []) {
+    const company: Company = { ...input, id: uid(), createdAt: new Date().toISOString(), evidence: stillValid(evidence, input) };
     set({ companies: [...state.companies, company], activeCompanyId: company.id });
     return company.id;
   },
-  updateCompany(id: string, input: CompanyInput) {
+  updateCompany(id: string, input: CompanyInput, evidence?: Evidence[]) {
     set({
-      companies: state.companies.map((c) => (c.id === id ? { ...c, ...input } : c)),
+      companies: state.companies.map((c) => (c.id === id ? { ...c, ...input, evidence: stillValid(evidence ?? c.evidence ?? [], input) } : c)),
       activeCompanyId: id,
     });
     return id;
@@ -90,10 +92,10 @@ export const actions = {
   async analyze(companyId: string) {
     const company = state.companies.find((c) => c.id === companyId);
     if (!company) throw new Error("Компани олдсонгүй");
-    const { id: _id, createdAt: _at, demo: _demo, ...input } = company;
+    const { id: _id, createdAt: _at, demo: _demo, evidence, ...input } = company;
     const metrics = calculate(input);
     const narrative = await generateNarrative({ input, metrics });
-    const analysis: Analysis = { id: uid(), companyId, createdAt: new Date().toISOString(), input, metrics, narrative };
+    const analysis: Analysis = { id: uid(), companyId, createdAt: new Date().toISOString(), input, metrics, narrative, evidence };
     set({ analyses: [...state.analyses, analysis], activeCompanyId: companyId });
     return analysis.id;
   },

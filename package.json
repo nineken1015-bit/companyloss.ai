@@ -1,6 +1,6 @@
 {
   "name": "companyloss-ai",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "CompanyLoss AI — бизнесийн алдагдал оношлох MVP",
   "scripts": {
     "dev": "vite",
@@ -15,11 +15,15 @@
     "html2canvas": "^1.4.1",
     "jspdf": "^4.2.1",
     "lucide-react": "^1.96.0",
+    "mammoth": "^1.13.1",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "recharts": "^3.11.3"
+    "recharts": "^3.11.3",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
+    "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
@@ -34,6 +38,6 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=20.19"
+    "node": ">=22.13"
   }
 }
