@@ -1,5 +1,6 @@
 import { Download, LoaderCircle, Printer, RotateCcw } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
+import { SaveToAccount } from "../components/SaveToAccount";
 import { Badge, Logo, PageTitle, SourceBadge } from "../components/ui";
 import { CompanyPicker, NoAnalysis, useAnalysis } from "../components/useAnalysis";
 import { fieldName } from "../documents/fields";
@@ -9,7 +10,7 @@ import { date, healthLabel, mnt, pct, riskLabel } from "../lib/format";
 import { downloadPdf } from "../lib/pdf";
 import { navigate } from "../lib/router";
 import { actions } from "../lib/storage";
-import type { Finding } from "../types";
+import type { Analysis, Finding } from "../types";
 
 function Block({ title, source, children }: { title: string; source?: "calc" | "rules" | "claude"; children: ReactNode }) {
   return (
@@ -39,9 +40,6 @@ function Findings({ items, empty }: { items: Finding[]; empty?: string }) {
 
 export function Report({ analysisId }: { analysisId: string | null }) {
   const { analysis, company } = useAnalysis(analysisId);
-  const ref = useRef<HTMLDivElement>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
 
   if (!analysis || !company)
     return (
@@ -51,6 +49,21 @@ export function Report({ analysisId }: { analysisId: string | null }) {
       </>
     );
 
+  return (
+    <ReportView key={analysis.id} analysis={analysis} title="Шинжилгээний тайлан" sub="Тайлан энэ төхөөрөмжийн түүхэнд хадгалагдсан."
+      before={<CompanyPicker value={company.id} page="report" />}
+      actions={<>
+        <SaveToAccount analysis={analysis} />
+        <button type="button" className="btn-secondary" onClick={() => navigate("history")}>Түүх</button>
+        {!company.demo && <button type="button" className="btn-secondary" onClick={() => { actions.setActive(company.id); navigate("register"); }}><RotateCcw size={17} />Тоогоо шинэчлэх</button>}
+      </>} />
+  );
+}
+
+export function ReportView({ analysis, title, sub, before, actions: extra }: { analysis: Analysis; title: string; sub: string; before?: ReactNode; actions?: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const { metrics: m, narrative: n, input } = analysis;
   const health = healthLabel(m.healthScore);
   const risk = riskLabel(m.riskScore);
@@ -71,14 +84,13 @@ export function Report({ analysisId }: { analysisId: string | null }) {
   return (
     <>
       <div className="no-print">
-        <PageTitle title="Шинжилгээний тайлан" sub="Тайлан автоматаар түүхэнд хадгалагдсан.">
-          <CompanyPicker value={company.id} page="report" />
+        <PageTitle title={title} sub={sub}>
+          {before}
           <button type="button" className="btn-primary" onClick={pdf} disabled={busy}>
             {busy ? <LoaderCircle size={17} className="animate-spin" /> : <Download size={17} />}PDF татах
           </button>
           {!("claude" in window) && <button type="button" className="btn-secondary" onClick={() => window.print()}><Printer size={17} />Хэвлэх</button>}
-          <button type="button" className="btn-secondary" onClick={() => navigate("history")}>Түүх</button>
-          {!company.demo && <button type="button" className="btn-secondary" onClick={() => { actions.setActive(company.id); navigate("register"); }}><RotateCcw size={17} />Тоогоо шинэчлэх</button>}
+          {extra}
         </PageTitle>
         {error && <p role="alert" className="mb-4 font-semibold text-loss">{error}</p>}
       </div>

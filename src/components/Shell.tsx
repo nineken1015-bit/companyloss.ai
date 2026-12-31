@@ -1,5 +1,6 @@
-import { BarChart3, ClipboardCheck, FileText, History, Menu, Settings, X } from "lucide-react";
+import { BarChart3, ClipboardCheck, FileText, History, Menu, Settings, UserRound, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { useAuth } from "../auth/AuthProvider";
 import { navigate } from "../lib/router";
 import { useSaveFailed } from "../lib/storage";
 import { Logo } from "./ui";
@@ -15,6 +16,8 @@ const LINKS = [
 export function Shell({ page, children }: { page: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const saveFailed = useSaveFailed();
+  const { user } = useAuth();
+  const links = [...LINKS, { to: user ? "account" : "login", label: user ? "Миний самбар" : "Нэвтрэх", icon: UserRound }];
   const go = (to: string) => { setOpen(false); navigate(to); };
   return (
     <div className="min-h-screen">
@@ -25,7 +28,7 @@ export function Shell({ page, children }: { page: string; children: ReactNode })
             {open ? <X /> : <Menu />}
           </button>
           <nav className={`${open ? "flex" : "hidden"} absolute inset-x-0 top-16 flex-col gap-1 bg-navy p-3 lg:static lg:flex lg:flex-row lg:p-0`}>
-            {LINKS.map(({ to, label, icon: Icon }) => (
+            {links.map(({ to, label, icon: Icon }) => (
               <button key={to} type="button" onClick={() => go(to)} aria-current={page === to ? "page" : undefined}
                 className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${page === to ? "bg-violet text-white" : "text-white/80 hover:bg-white/10"}`}>
                 <Icon size={17} aria-hidden />{label}

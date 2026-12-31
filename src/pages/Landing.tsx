@@ -1,3 +1,4 @@
+import { FREE_MODE, PLANS } from "../config/plans";
 import { Banknote, Check, ClipboardList, EyeOff, FileDown, Gauge, LineChart } from "lucide-react";
 import { useState } from "react";
 import { LeakFlow } from "../components/LeakFlow";
@@ -18,12 +19,6 @@ const STEPS = [
   { title: "Тайлангаа авч сайжруул", text: "Зөвлөмжийг хэрэгжүүлээд тоогоо шинэчлэн дахин шинжилнэ." },
 ];
 
-const PLANS = [
-  { name: "Эхлэл", price: "₮0", period: "", items: ["Бүрэн оношилгоо", "Тайлан ба PDF", "Төхөөрөмж дээрх түүх"], cta: "Үнэгүй эхлэх", ready: true },
-  { name: "Бизнес", price: "₮49,000", period: "/сар", items: ["AI-ийн дэлгэрэнгүй тайлбар", "Үүлэн хадгалалт", "Сар бүрийн харьцуулалт"], cta: "Төлөвлөгөөг үзэх", ready: false },
-  { name: "Байгууллага", price: "₮149,000", period: "/сар", items: ["Олон салбар, хэрэглэгч", "Нягтлангийн хандалт", "Нэгтгэсэн тайлан"], cta: "Төлөвлөгөөг үзэх", ready: false },
-];
-
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
 export function Landing() {
@@ -39,6 +34,7 @@ export function Landing() {
             <button type="button" className="hover:text-white" onClick={() => scrollTo("pricing")}>Үнэ</button>
           </nav>
           <button type="button" className="btn bg-white/10 text-white hover:bg-white/20" onClick={() => navigate("dashboard")}>Демо үзэх</button>
+          <button type="button" className="btn text-white hover:bg-white/10" onClick={() => navigate("login")}>Нэвтрэх</button>
         </header>
         <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-8 lg:grid-cols-[1fr_1.05fr] lg:pt-14">
           <div>
@@ -50,7 +46,7 @@ export function Landing() {
               <button type="button" className="btn-primary !px-7 !text-base" onClick={() => navigate("register")}>Үнэгүй шинжилгээ эхлэх</button>
               <button type="button" className="btn border border-white/25 text-white hover:bg-white/10" onClick={() => scrollTo("how")}>Хэрхэн ажилладаг вэ</button>
             </div>
-            <p className="mt-4 text-sm text-white/60">Бүртгэлийн хураамжгүй. Мэдээлэл зөвхөн таны төхөөрөмжид хадгалагдана.</p>
+            <p className="mt-4 text-sm text-white/60">Бүх боломж одоогоор үнэгүй. Бүртгэлд өөрөө хадгалахаас нааш мэдээлэл таны төхөөрөмжөөс гарахгүй.</p>
           </div>
           <LeakFlow />
         </section>
@@ -94,13 +90,15 @@ export function Landing() {
         <p className="mt-2 text-muted">Төлбөртэй багцууд бэлтгэгдэж байгаа. Үнэ нь урьдчилсан бөгөөд одоогоор төлбөр авахгүй.</p>
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {PLANS.map((p) => (
-            <article key={p.name} className={`card flex flex-col ${p.ready ? "!border-2 !border-violet" : ""}`}>
+            <article key={p.id} className={`card flex flex-col ${p.id === "starter" ? "!border-2 !border-violet" : ""}`}>
               <h3 className="font-bold">{p.name}</h3>
-              <p className="num mt-2 text-3xl font-extrabold">{p.price}<span className="text-base font-semibold text-muted">{p.period}</span></p>
+              <p className="num mt-2 text-3xl font-extrabold">₮{p.priceMnt.toLocaleString("en-US")}<span className="text-base font-semibold text-muted">/сар</span></p>
               <ul className="my-5 flex-1 space-y-2 text-sm">
                 {p.items.map((i) => <li key={i} className="flex gap-2"><Check size={18} className="shrink-0 text-violet" aria-hidden />{i}</li>)}
               </ul>
-              <button type="button" className={p.ready ? "btn-primary" : "btn-secondary"} onClick={() => (p.ready ? navigate("register") : setPlan(p.name))}>{p.cta}</button>
+              <button type="button" className={p.id === "starter" || FREE_MODE ? "btn-primary" : "btn-secondary"} onClick={() => (p.id === "starter" || FREE_MODE ? navigate("register") : setPlan(p.name))}>
+                {FREE_MODE ? "Одоогоор үнэгүй" : p.id === "starter" ? "Үнэгүй эхлэх" : "Төлөвлөгөөг үзэх"}
+              </button>
             </article>
           ))}
         </div>
